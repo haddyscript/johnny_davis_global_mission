@@ -285,79 +285,42 @@
     /* ============================================================
        HERO SLIDER
     ============================================================ */
+    /* Live text + Johnny's photo (used exactly as provided). The hero's
+       background is the photo's own studio white (#fefefe), so the photo
+       sits on it with no visible edge or cut-out. Desktop: text left, photo right. */
     #hero {
+      --hero-gold:    #c8902a;
+      --hero-gold-dk: #a87612;
+      --hero-bg:      #fefefe;
       position: relative;
-      /* matches half-hero-section-white.png's true ratio (1537/1023).
-         No max-height cap here on purpose — capping it forces
-         background-size:contain to shrink the image to fit, which leaves
-         blank letterbox space beside it on wide/short viewports. Letting
-         the section grow to the image's natural height keeps it gapless. */
-      aspect-ratio: 1537 / 1023;
-      height: auto;
-      min-height: 480px;
       overflow: hidden;
+      padding-top: calc(72px + 32px); /* clears the fixed nav */
+      background:
+        radial-gradient(ellipse 50% 70% at 0% 35%, rgba(200,144,42,.08) 0%, rgba(200,144,42,0) 70%),
+        var(--hero-bg);
     }
-    .slide-bg {
-      position: absolute;
-      inset: 0;
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center bottom;
-      background-color: var(--white);
-      /* Lightens/cools the whole baked-in image a touch (requested to soften
-         the warm skin tone) — this is a blanket filter, so it affects the
-         buildings, watch, sweater, and text baked into the image too, not
-         just the skin, since there's no way to target just the skin from
-         CSS alone. */
-      filter: brightness(1.07) saturate(0.85);
-    }
-    /* Soft feathered white patch over the capitol's gold dome, baked into
-       hero-remove-2-buttons.png at roughly this spot — sized generously and
-       radial so it fades into the sky rather than showing a hard edge.
-       Hidden on mobile (media query below) since half-hero-mobile.png
-       doesn't have this dome in the same place. */
-    .hero-dome-veil {
-      position: absolute;
-      z-index: 2;
-      left: 84%;
-      top: 0;
-      width: 16%;
-      height: 33%;
-      background: radial-gradient(ellipse 70% 72% at 50% 40%, rgba(255,255,255,1) 0%, rgba(255,255,255,.98) 65%, rgba(255,255,255,0) 100%);
-      pointer-events: none;
-    }
-    /* Hidden on desktop — the portrait is already baked into
-       hero-remove-2-buttons.png, and overlaying the real photo on top of it
-       kept producing visible ghosting/seams no matter how the mask was
-       tuned, so it's not worth it there. The mobile media query below
-       switches this back on as an overlay on half-hero-mobile.png, which
-       needs it since that image only has an illustrated silhouette. */
-    .hero-photo {
-      display: none;
-      position: absolute;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* Hero content */
-    .hero-content {
+    .hero-inner {
       position: relative;
-      z-index: 3;
-      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: 32px;
+      align-items: end;
+    }
+    .hero-content {
+      align-self: center;
+      padding-bottom: 56px;
+    }
+    .hero-portrait {
+      margin: 0;
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding-top: 40px;
-      /* percentage here resolves against the container's WIDTH (a CSS quirk for
-         vertical padding) — since #hero's height is aspect-ratio-locked to its
-         width, this keeps the CTAs scaling in step with the baked-in image text
-         instead of drifting out of place at different viewport widths.
-         hero-remove-2-buttons.png leaves a blank gap roughly 30% up from its
-         bottom edge where the old baked-in buttons used to be; 20% converts
-         that to a width-relative percentage (30% * image's height/width ratio
-         of ~0.666) so the live buttons land back in that gap. */
-      padding-bottom: 20%;
-      max-width: 760px;
+      justify-content: center;
+      align-self: end;
+    }
+    .hero-photo {
+      width: auto;
+      height: clamp(440px, 72vh, 680px);
+      max-width: 100%;
+      object-fit: contain;
     }
     .sr-only {
       position: absolute;
@@ -398,12 +361,25 @@
     .hero-badge-icon::before { display: none; }
     .hero-badge-icon svg { flex-shrink: 0; }
     .hero-badge-sep { opacity: .5; font-weight: 400; }
+    #hero .hero-badge {
+      gap: 10px;
+      margin-bottom: 28px;
+      padding: 9px 20px;
+      background: var(--white);
+      border: 1.5px solid var(--hero-gold);
+      color: var(--blue-dark);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+    }
+    #hero .hero-badge svg { color: var(--hero-gold); }
+    #hero .hero-badge-sep { color: var(--hero-gold); opacity: 1; }
     .hero-explore {
-      font-size: clamp(1rem, 2vw, 1.15rem);
-      color: rgba(255,255,255,.85);
-      font-style: italic;
+      font-size: clamp(1rem, 1.6vw, 1.12rem);
+      color: var(--gray-600);
       line-height: 1.6;
-      margin-bottom: 20px;
+      /* keeps clear space between the intro line and the buttons */
+      margin-bottom: 36px;
       max-width: 560px;
       animation: fadeUp .9s .5s ease both;
     }
@@ -419,26 +395,69 @@
       display: flex;
       flex-direction: column;
       font-family: 'Playfair Display', serif;
-      font-weight: 800;
-      line-height: 1.08;
-      margin-bottom: 12px;
+      font-weight: 700;
+      line-height: 1.04;
+      margin-bottom: 18px;
       animation: fadeUp .9s .2s ease both;
     }
     .hero-headline-line {
-      font-size: clamp(2.6rem, 5vw, 4.4rem);
+      font-size: clamp(2.8rem, 5.6vw, 5rem);
     }
-    .hero-headline-white { color: var(--white); }
-    .hero-headline-gold  { color: var(--orange-light); }
+    .hero-headline-navy { color: var(--blue-dark); }
+    .hero-headline-gold {
+      color: var(--hero-gold);
+      background: linear-gradient(180deg, #d9a23a 0%, var(--hero-gold-dk) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-headline-dash { font-weight: 400; margin-left: .1em; }
     .hero-script {
+      position: relative;
+      display: inline-block;
       font-family: 'Alex Brush', cursive;
       font-weight: 400;
-      font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-      line-height: 1.35;
-      color: var(--orange-light);
-      margin-bottom: 22px;
-      max-width: 580px;
+      font-size: clamp(1.7rem, 2.9vw, 2.3rem);
+      line-height: 1.3;
+      color: var(--blue-dark);
+      margin-bottom: 26px;
+      padding-bottom: 10px;
       animation: fadeUp .9s .4s ease both;
     }
+    .hero-script::after {
+      content: '';
+      position: absolute;
+      left: 25%;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, rgba(240,124,30,0) 0%, var(--orange) 35%, var(--hero-gold) 100%);
+    }
+
+    /* Teaching | Prophetic Word | Prayer | Healing */
+    .hero-focus {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 22px 24px 26px;
+      list-style: none;
+      border-top: 1px solid rgba(200,144,42,.35);
+      background: var(--hero-bg);
+    }
+    .hero-focus li {
+      padding: 0 clamp(18px, 3vw, 44px);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.05rem, 1.8vw, 1.5rem);
+      font-weight: 700;
+      font-variant: small-caps;
+      letter-spacing: .04em;
+      color: var(--blue-dark);
+    }
+    .hero-focus li + li { border-left: 1.5px solid var(--hero-gold); }
 
     .hero-ctas {
       display: flex;
@@ -2385,62 +2404,33 @@
     }
 
     /* ============================================================
-       HERO — PHONES & TABLETS — max-width: 1024px
-       Desktop uses half-hero.png (landscape, text+photo baked in).
-       Below 1024px we swap in a dedicated portrait graphic
-       (half-hero-mobile.png, 864×1821 — badge/headline/tagline/photo/
-       focus-bar all pre-composited for a tall screen) instead of trying
-       to crop or reflow the desktop asset. The accessible sr-only copy
-       and the separately-layered .hero-photo stay hidden here since
-       this image already contains that content. Only the live CTA
-       buttons are real HTML, positioned in the reserved gap right below
-       the image via a width-relative padding-top (same technique the
-       desktop layout already uses to keep buttons in sync with a
-       fixed-ratio background image). Desktop (> 1024px) is untouched.
+       HERO — TABLETS & PHONES
+       Tablet keeps text left / photo right; phones stack the text and
+       buttons above the photo so nothing overlaps.
     ============================================================ */
     @media (max-width: 1024px) {
-      #hero {
-        aspect-ratio: auto;
-        height: auto;
-        min-height: 0;
-        max-height: none;
-        background: var(--blue-dark);
-      }
-      .slide-bg {
-        background-image: url('../images/johnny-davis-ministry/hero-section-mobile-view.png') !important;
-        background-size: contain;
-        background-position: top center;
-        background-repeat: no-repeat;
-        /* Same softening filter as desktop (brightens and cools the warm
-           tone a touch) — applies to the whole baked-in image, not just
-           skin, since CSS can't target just the skin. */
-        filter: brightness(1.07) saturate(0.85);
-        /* Nudges the baked-in mobile graphic up slightly within #hero
-           (which clips via overflow:hidden), since background-position:
-           top already pins it flush and leaves no other room to move it. */
-        transform: translateY(-14px);
-      }
-      .hero-dome-veil { display: none; }
-      /* hero-section-mobile-view.png already has Johnny's photo baked in,
-         so the separate .hero-photo overlay just duplicates it on top —
-         producing a visible ghosting halo around his head. Keep it hidden
-         here (same as desktop) rather than displaying it. */
-      .hero-photo { display: none; }
-      /* .container's own side padding would otherwise make the percentage
-         basis below narrower than #hero's full width (which is what the
-         background image scales against), throwing the math off — move
-         the inset onto .hero-content instead so both use the same basis. */
-      #hero .container { padding-left: 0; padding-right: 0; }
-      .hero-content {
-        padding-top: 210.8%;
-        padding-bottom: 32px;
-        padding-left: 20px;
-        padding-right: 20px;
-        max-width: 100%;
-      }
+      #hero { padding-top: calc(72px + 28px); }
+      .hero-inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 20px; }
+      .hero-content { padding-bottom: 40px; }
+      .hero-photo { height: clamp(380px, 56vh, 540px); }
       .hero-ctas { gap: 12px; }
       .hero-ctas .btn-lg { min-height: 52px; justify-content: center; width: 100%; max-width: 320px; }
-      .hero-scroll { display: none; }
+    }
+    @media (max-width: 768px) {
+      /* plain studio white: the warm left glow would otherwise meet the photo's edge */
+      #hero { padding-top: calc(72px + 24px); background: var(--hero-bg); }
+      .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .hero-content { text-align: center; padding-bottom: 8px; }
+      #hero .hero-badge { margin-bottom: 20px; padding: 8px 14px; font-size: .68rem; letter-spacing: .04em; }
+      .hero-headline { align-items: center; }
+      .hero-headline-line { font-size: clamp(2.5rem, 11vw, 3.4rem); }
+      .hero-script { font-size: clamp(1.5rem, 6.4vw, 1.9rem); }
+      .hero-script::after { left: 15%; right: 15%; }
+      .hero-explore { margin-left: auto; margin-right: auto; margin-bottom: 26px; }
+      #hero .hero-ctas { align-items: center; }
+      .hero-photo { height: auto; width: min(78vw, 340px); }
+      .hero-focus { flex-wrap: nowrap; padding: 16px 8px 20px; }
+      .hero-focus li { padding: 0 clamp(5px, 2vw, 10px); font-size: clamp(.72rem, 3.4vw, .95rem); letter-spacing: 0; white-space: nowrap; }
     }
 
     /* ============================================================
